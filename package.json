@@ -1,0 +1,12 @@
+{
+  "name": "food-waste-exchange-network",
+  "version": "1.0.0",
+  "description": "AI-Powered Food Waste Exchange Network Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

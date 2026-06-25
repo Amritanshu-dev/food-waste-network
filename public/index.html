@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plate2Purpose | AI Food Exchange</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dark-theme">
+
+    <nav class="navbar" id="globalNav">
+        <div class="nav-brand" onclick="showView('landing')">
+            <i class="fas fa-leaf"></i> Plate2Purpose
+        </div>
+        <div class="nav-controls">
+            <i class="fas fa-sun theme-icon" id="themeToggleBtn" title="Toggle Theme"></i>
+            <span class="nav-link" onclick="showView('login')">Sign in</span>
+            <button class="btn-primary nav-btn" onclick="showView('register')">Register</button>
+        </div>
+    </nav>
+
+    <div id="viewLanding" class="view-section padded-view active">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Reduce food waste.<br><span class="text-green">Feed the future.</span></h1>
+                <p>Plate2Purpose connects restaurants and hotels with surplus food to nearby NGOs.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary btn-large" onclick="showView('register')">Join the Network</button>
+                    <button class="btn-outline btn-large" onclick="showView('login')">Sign In</button>
+                </div>
+            </div>
+            <div class="hero-bg-icon"><i class="fas fa-leaf"></i></div>
+        </section>
+        <section class="features">
+            <p class="section-subtitle">HOW IT WORKS</p>
+            <h2 class="section-title">A smarter way to share food</h2>
+            <div class="feature-grid">
+                <div class="feature-card"><div class="icon-box bg-green"><i class="fas fa-utensils"></i></div><h3>1. Post Surplus Food</h3><p>Restaurants easily log excess food. AI analyzes inputs to generate a freshness score.</p></div>
+                <div class="feature-card"><div class="icon-box bg-blue"><i class="fas fa-route"></i></div><h3>2. Smart Matching</h3><p>NGOs see available food on an interactive map and claim donations perfectly matched.</p></div>
+            </div>
+        </section>
+    </div>
+
+    <div id="viewRegister" class="view-section padded-view hidden">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2>Create an Account</h2>
+                <div class="auth-form">
+                    <div class="role-toggle">
+                        <button class="role-btn active" id="regRoleDonor" onclick="selectRole('donor', 'reg')">Food Donor</button>
+                        <button class="role-btn" id="regRoleNGO" onclick="selectRole('ngo', 'reg')">NGO Partner</button>
+                    </div>
+                    <div class="input-group"><label>Name</label><div class="input-wrapper"><i class="far fa-building"></i><input type="text" placeholder="Organization Name"></div></div>
+                    <div class="input-group"><label>Email</label><div class="input-wrapper"><i class="far fa-envelope"></i><input type="email" placeholder="Email"></div></div>
+                    <div class="input-group"><label>Password</label><div class="input-wrapper"><i class="fas fa-lock"></i><input type="password" placeholder="••••••••"></div></div>
+                    <button class="btn-primary w-full mt-2" onclick="simulateLogin(currentRegRole)">Register</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="viewLogin" class="view-section padded-view hidden">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2>Welcome Back</h2>
+                <div class="auth-form">
+                    <div class="role-toggle">
+                        <button class="role-btn active" id="loginRoleDonor" onclick="selectRole('donor', 'login')">Food Donor</button>
+                        <button class="role-btn" id="loginRoleNGO" onclick="selectRole('ngo', 'login')">NGO Partner</button>
+                    </div>
+                    <div class="input-group mt-2"><label>Email</label><div class="input-wrapper"><i class="far fa-envelope"></i><input type="email" placeholder="Email"></div></div>
+                    <div class="input-group"><label>Password</label><div class="input-wrapper"><i class="fas fa-lock"></i><input type="password" placeholder="••••••••"></div></div>
+                    <button class="btn-primary w-full mt-2" onclick="simulateLogin(currentLoginRole)">Sign In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="viewDashboard" class="view-section app-layout hidden">
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand"><i class="fas fa-leaf text-green"></i> Plate2Purpose</div>
+                <div class="sidebar-tagline">Reduce Waste. Feed Hope.</div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="javascript:void(0);" class="sidebar-item active" onclick="switchTab('dash-overview', this)"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="javascript:void(0);" class="sidebar-item" onclick="switchTab('dash-donations', this)"><i class="fas fa-clipboard-check"></i> Donations</a>
+                <a href="javascript:void(0);" class="sidebar-item" onclick="switchTab('dash-request', this)"><i class="fas fa-hand-holding-heart"></i> Request Food</a>
+                <a href="javascript:void(0);" class="sidebar-item" onclick="switchTab('dash-ngo', this)"><i class="fas fa-network-wired"></i> NGO Matching</a>
+                <a href="javascript:void(0);" class="sidebar-item" onclick="switchTab('dash-chat', this)"><i class="far fa-comment-dots"></i> Chat Assistant <span class="badge badge-ai">AI</span></a>
+                <a href="javascript:void(0);" class="sidebar-item" onclick="switchTab('dash-analytics', this)"><i class="fas fa-chart-line"></i> Analytics</a>
+                <a href="javascript:void(0);" class="sidebar-item" onclick="switchTab('dash-users', this)"><i class="fas fa-user-friends"></i> Users</a>
+                <a href="javascript:void(0);" class="sidebar-item" onclick="switchTab('dash-notifications', this)"><i class="far fa-bell"></i> Notifications <span class="badge badge-alert">3</span></a>
+                <a href="javascript:void(0);" class="sidebar-item" onclick="switchTab('dash-settings', this)"><i class="fas fa-cog"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="theme-switcher">
+                    <button class="theme-btn" id="btnThemeLight" onclick="setTheme('light-theme')"><i class="fas fa-sun"></i> Light</button>
+                    <button class="theme-btn active" id="btnThemeDark" onclick="setTheme('dark-theme')"><i class="fas fa-moon"></i> Dark</button>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-avatar"><i class="fas fa-user"></i></div>
+                    <div class="profile-info">
+                        <div class="profile-name" id="sidebarProfileName">Amritanshu Shreshth</div>
+                        <div class="profile-role" id="sidebarRole">Donor</div>
+                    </div>
+                    <i class="fas fa-sign-out-alt logout-icon" onclick="logout()" title="Logout"></i>
+                </div>
+            </div>
+        </aside>
+
+        <main class="dashboard-content">
+            <div class="dashboard-header-bar">
+                <h2 id="dashboardTitle">Dashboard Overview</h2>
+            </div>
+
+            <div id="dash-overview" class="dash-tab active">
+                <div class="dashboard-grid">
+                    <section id="donorPanel" class="dash-card hidden">
+                        <h2>Quick Report (AI)</h2>
+                        <p class="instruction">Type your excess food availability in natural language.</p>
+                        <div class="chat-input-wrapper">
+                            <textarea id="chatInput" placeholder="Example: We have 50 plates of biryani available until 9 PM."></textarea>
+                            <button id="processBtn" class="btn-primary">Submit to Network</button>
+                        </div>
+                        <div id="donorAlert" class="matching-status hidden" style="margin-top: 1rem;"></div>
+                    </section>
+                    <section id="ngoPanel" class="dash-card hidden">
+                        <h2>Live Logistics & Routing</h2>
+                        <div id="matchingAlert" class="matching-status">Waiting for incoming system inputs...</div>
+                        <div id="map"></div>
+                    </section>
+                </div>
+                <footer class="analytics-strip" style="margin-top: 2rem;">
+                    <div class="stat-card"><span class="stat-value" id="statMeals">0</span><span class="stat-label">Meals Saved</span></div>
+                    <div class="stat-card"><span class="stat-value" id="statWeight">0 kg</span><span class="stat-label">Waste Diverted</span></div>
+                    <div class="stat-card"><span class="stat-value" id="statPct">0%</span><span class="stat-label">Deficit Reduction</span></div>
+                </footer>
+            </div>
+
+            <div id="dash-donations" class="dash-tab hidden">
+                <div class="dash-card">
+                    <h2>Donation History</h2>
+                    <table class="data-table">
+                        <thead><tr><th>Date</th><th>Food Type</th><th>Quantity</th><th>Matched NGO</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>Today, 2:30 PM</td><td>Biryani</td><td>50 plates</td><td>Hope Shelter</td><td><span class="status-badge success">Completed</span></td></tr>
+                            <tr><td>Yesterday</td><td>Sandwiches</td><td>30 units</td><td>Community Kitchen</td><td><span class="status-badge success">Completed</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="dash-request" class="dash-tab hidden">
+                <div class="dash-card" style="max-width: 600px;">
+                    <h2>Submit Food Request</h2>
+                    <p class="instruction">NGOs can request specific food types based on community needs.</p>
+                    <div class="input-group"><label>Required Food Type</label><div class="input-wrapper"><input type="text" placeholder="e.g. Rice, Dal, Bread"></div></div>
+                    <div class="input-group"><label>Estimated Headcount</label><div class="input-wrapper"><input type="number" placeholder="How many people?"></div></div>
+                    <button class="btn-primary mt-2">Broadcast Request</button>
+                </div>
+            </div>
+
+            <div id="dash-ngo" class="dash-tab hidden">
+                <div class="dashboard-grid">
+                    <div class="dash-card"><h3>Hope Shelter</h3><p class="instruction">Distance: 1.2 km | Capacity: 100</p><button class="btn-outline mt-2">View Profile</button></div>
+                    <div class="dash-card"><h3>Community Kitchen</h3><p class="instruction">Distance: 2.5 km | Capacity: 50</p><button class="btn-outline mt-2">View Profile</button></div>
+                    <div class="dash-card"><h3>Grace Foundation</h3><p class="instruction">Distance: 4.1 km | Capacity: 200</p><button class="btn-outline mt-2">View Profile</button></div>
+                </div>
+            </div>
+
+            <div id="dash-chat" class="dash-tab hidden">
+                <div class="dash-card" style="height: 65vh; display: flex; flex-direction: column; padding: 1rem;">
+                    <div class="chat-body flex-1" id="fullChatBody" style="background: var(--bg-main); border-radius: 8px; padding: 1rem; overflow-y: auto;">
+                        <div class="chat-message bot">
+                            <div class="avatar"><i class="fas fa-robot"></i></div>
+                            <div class="bubble">
+                                Hello! I am your Plate2Purpose AI Assistant. 
+                                <div class="quick-replies">
+                                    <button class="quick-reply-btn" onclick="sendAgentMessage('How does the routing algorithm work?', 'full')">Explain Routing</button>
+                                    <button class="quick-reply-btn" onclick="sendAgentMessage('What are the food safety guidelines?', 'full')">Safety Rules</button>
+                                    <button class="quick-reply-btn" onclick="sendAgentMessage('I want to report 50 plates of biryani', 'full')">Report Food</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area" style="border-radius: 8px; padding: 0.5rem; background: var(--bg-input); margin-top: 1rem;">
+                        <input type="text" id="fullChatInput" placeholder="Type a message..." style="width: 100%; border: none; padding: 1rem; border-radius: 8px; background: var(--bg-card); color: var(--text-main);" onkeypress="if(event.key === 'Enter') handleAgentSubmit('full')">
+                        <button class="send-btn" style="margin-left: 10px;" onclick="handleAgentSubmit('full')"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dash-analytics" class="dash-tab hidden">
+                <div class="analytics-kpi-grid">
+                    <div class="kpi-card"><i class="fas fa-box-open text-green"></i><div class="kpi-info"><h3>1,204</h3><p>Total Donations</p></div></div>
+                    <div class="kpi-card"><i class="fas fa-users text-blue"></i><div class="kpi-info"><h3>14,500</h3><p>Meals Distributed</p></div></div>
+                    <div class="kpi-card"><i class="fas fa-leaf text-green"></i><div class="kpi-info"><h3>840 kg</h3><p>Carbon Offset</p></div></div>
+                </div>
+
+                <div class="dashboard-grid mt-2">
+                    <div class="dash-card"><h2>Donation Growth Trend</h2><p class="instruction">Weekly volume of rescued meals.</p><canvas id="lineChart" height="200"></canvas></div>
+                    <div class="dash-card"><h2>Distribution by Food Category</h2><p class="instruction">Most commonly donated items.</p><canvas id="pieChart" height="200"></canvas></div>
+                </div>
+
+                <div class="dash-card mt-2">
+                    <h2>Recently Donated Items</h2>
+                    <ul class="recent-items-list" id="recentItemsFeed">
+                        <li><div class="item-icon bg-green"><i class="fas fa-utensils"></i></div><div class="item-details"><h4>50 plates of Biryani</h4><p>Donated by Grand Palace Hotel to Hope Shelter</p></div><span class="item-time">10 mins ago</span></li>
+                        <li><div class="item-icon bg-blue"><i class="fas fa-bread-slice"></i></div><div class="item-details"><h4>30 units of Sandwiches</h4><p>Donated by City Cafe to Community Kitchen</p></div><span class="item-time">2 hours ago</span></li>
+                        <li><div class="item-icon bg-red"><i class="fas fa-apple-alt"></i></div><div class="item-details"><h4>15 kg of Fresh Fruits</h4><p>Donated by FreshMart to Grace Foundation</p></div><span class="item-time">5 hours ago</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="dash-users" class="dash-tab hidden">
+                <div class="dash-card">
+                    <h2>Network Participants</h2>
+                    <table class="data-table">
+                        <thead><tr><th>Name</th><th>Role</th><th>Location</th><th>Joined</th></tr></thead>
+                        <tbody>
+                            <tr><td>Grand Palace Hotel</td><td>Donor</td><td>Mumbai Central</td><td>Jan 2024</td></tr>
+                            <tr><td>Hope Shelter</td><td>NGO</td><td>Andheri East</td><td>Feb 2024</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="dash-notifications" class="dash-tab hidden">
+                <div class="dash-card">
+                    <h2>Recent Alerts</h2>
+                    <ul style="list-style: none; display:flex; flex-direction: column; gap: 1rem;">
+                        <li style="padding: 1rem; background: var(--bg-input); border-radius: 8px;">🔔 <strong>System Update:</strong> New routing algorithm deployed.</li>
+                        <li style="padding: 1rem; background: var(--bg-input); border-radius: 8px;">📍 <strong>Delivery Success:</strong> Hope Shelter received 50 plates of Biryani.</li>
+                        <li style="padding: 1rem; background: var(--bg-input); border-radius: 8px;">⚠️ <strong>High Demand:</strong> NGO Network reporting high demand for staple grains.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="dash-settings" class="dash-tab hidden">
+                <div class="dash-card" style="max-width: 650px;">
+                    <h2>Account & Profile Settings</h2>
+                    <div class="profile-progress-container">
+                        <div class="profile-progress-header"><span>Profile Completion</span><span id="profileProgressText" class="text-green">60%</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="profileProgressBar" style="width: 60%;"></div></div>
+                        <p class="instruction" style="margin-top: 0.5rem; margin-bottom: 0; font-size: 0.8rem;">A complete profile helps build trust with network partners and speeds up food dispatch routing.</p>
+                    </div>
+
+                    <div class="input-group"><label>Display Name / Point of Contact</label><div class="input-wrapper"><i class="fas fa-user"></i><input type="text" id="set-name" value="Amritanshu Shreshth" class="profile-input"></div></div>
+                    <div class="input-group"><label>Email Address</label><div class="input-wrapper"><i class="fas fa-envelope"></i><input type="email" id="set-email" value="amritanshu@example.com" class="profile-input"></div></div>
+                    <div class="input-group"><label>Contact Number</label><div class="input-wrapper"><i class="fas fa-phone"></i><input type="text" id="set-phone" value="" placeholder="e.g. +91 98765 43210" class="profile-input"></div></div>
+                    <div class="input-group"><label>Establishment / Hotel Name</label><div class="input-wrapper"><i class="fas fa-building"></i><input type="text" id="set-hotel" value="" placeholder="e.g. Grand Palace Hotel" class="profile-input"></div></div>
+                    <div class="input-group"><label>Full Address</label><div class="input-wrapper"><i class="fas fa-map-marker-alt"></i><input type="text" id="set-address" value="Patna, Bihar" placeholder="Street, City, Postal Code" class="profile-input"></div></div>
+
+                    <button class="btn-primary mt-2" onclick="saveSettings()"><i class="fas fa-save" style="margin-right: 8px;"></i> Save Changes</button>
+                    <div id="settingsAlert" class="matching-status hidden" style="margin-top: 1rem; border-left: 4px solid var(--primary-green); background-color: rgba(34, 197, 94, 0.1);"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="floating-chat" onclick="toggleWidget()"><i class="fas fa-comment-dots"></i></div>
+    <div class="chat-widget hidden" id="chatWidget">
+        <div class="chat-header"><div><i class="fas fa-robot"></i> AI Assistant</div><i class="fas fa-times close-btn" onclick="toggleWidget()"></i></div>
+        <div class="chat-body" id="widgetChatBody">
+            <div class="chat-message bot">
+                <div class="avatar"><i class="fas fa-robot"></i></div>
+                <div class="bubble">
+                    Hi there! How can I help you today?
+                    <div class="quick-replies">
+                        <button class="quick-reply-btn" onclick="sendAgentMessage('Safety Rules', 'widget')">Safety Rules</button>
+                        <button class="quick-reply-btn" onclick="sendAgentMessage('Report Food', 'widget')">Report Food</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-area"><input type="text" id="widgetChatInput" onkeypress="if(event.key === 'Enter') handleAgentSubmit('widget')"><button class="send-btn" onclick="handleAgentSubmit('widget')"><i class="fas fa-paper-plane"></i></button></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
